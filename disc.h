@@ -92,8 +92,8 @@ public:
     QImage  coverImagePreview() const;
     QImage  coverImage() const;
 
-    static QStringList searchCoverImages(const QString &startDir);
-    static QString     searchCoverImage(const QString &startDir);
+    QStringList searchCoverImages(const QString &startDir) const;
+    QString     searchCoverImage(const QString &startDir) const;
 
 public:
     // Tags

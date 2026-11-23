@@ -645,12 +645,12 @@ QImage Disc::coverImage() const
 /**************************************
  *
  **************************************/
-bool compareCoverImages(const QFileInfo &f1, const QFileInfo &f2)
+static bool compareCoverImages(const QFileInfo &f1, const QFileInfo &f2, const QStringList &preferedNames)
 {
-    const static QStringList order(QStringList()
-                                   << "COVER"
-                                   << "FRONT"
-                                   << "FOLDER");
+    QStringList order = preferedNames;
+    order << "COVER";
+    order << "FRONT";
+    order << "FOLDER";
 
     QString f1up = f1.baseName().toUpper();
     QString f2up = f2.baseName().toUpper();
@@ -659,7 +659,7 @@ bool compareCoverImages(const QFileInfo &f1, const QFileInfo &f2)
     int n2 = 9999;
 
     for (int i = 0; i < order.count(); ++i) {
-        const QString &pattern = order.at(i);
+        const QString &pattern = order.at(i).toUpper();
 
         // complete match ..................
         if (f1up == pattern) {
@@ -696,7 +696,7 @@ bool compareCoverImages(const QFileInfo &f1, const QFileInfo &f2)
 /**************************************
  *
  **************************************/
-QStringList Disc::searchCoverImages(const QString &startDir)
+QStringList Disc::searchCoverImages(const QString &startDir) const
 {
     QFileInfoList files;
 
@@ -728,7 +728,14 @@ QStringList Disc::searchCoverImages(const QString &startDir)
         files << dir.entryInfoList(exts, QDir::Files | QDir::Readable);
     }
 
-    std::stable_sort(files.begin(), files.end(), compareCoverImages);
+    QStringList preferedNames;
+    if (cue()) {
+        preferedNames << QFileInfo(cue()->filePath()).completeBaseName();
+    }
+
+    std::stable_sort(files.begin(), files.end(), [preferedNames](const QFileInfo &a, const QFileInfo &b) {
+        return compareCoverImages(a, b, preferedNames);
+    });
 
     QStringList res;
     foreach (QFileInfo f, files)
@@ -740,7 +747,7 @@ QStringList Disc::searchCoverImages(const QString &startDir)
 /**************************************
  *
  **************************************/
-QString Disc::searchCoverImage(const QString &startDir)
+QString Disc::searchCoverImage(const QString &startDir) const
 {
     QString res;
 
