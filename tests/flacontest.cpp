@@ -29,6 +29,7 @@
 
 #include <QDebug>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QBuffer>
 #include <QFileInfo>
 #include <QDir>
@@ -57,6 +58,9 @@ TestFlacon::TestFlacon(QObject *parent) :
     mDataDir(TEST_DATA_DIR),
     mStandardDisc(nullptr)
 {
+    QByteArray path = qgetenv("PATH");
+    path            = "/usr/local/bin:/opt/homebrew/bin/:" + path;
+    qputenv("PATH", path);
 }
 
 /************************************************

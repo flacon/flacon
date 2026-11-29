@@ -32,6 +32,10 @@
 class CoverImage
 {
 public:
+    static QStringList searchCoverImages(const QString &startDir, const QString &cueFileName);
+    static QString     searchCoverImage(const QString &startDir, const QString &cueFileName);
+
+public:
     CoverImage()                        = default;
     CoverImage(const CoverImage &other) = default;
     CoverImage &operator=(const CoverImage &other) = default;

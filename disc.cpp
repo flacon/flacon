@@ -37,6 +37,7 @@
 #include <QDebug>
 #include <QBuffer>
 #include "textcodec.h"
+#include "coverimage.h"
 
 #define COVER_PREVIEW_SIZE 500
 
@@ -645,103 +646,10 @@ QImage Disc::coverImage() const
 /**************************************
  *
  **************************************/
-static bool compareCoverImages(const QFileInfo &f1, const QFileInfo &f2, const QStringList &preferedNames)
-{
-    QStringList order = preferedNames;
-    order << "COVER";
-    order << "FRONT";
-    order << "FOLDER";
-
-    QString f1up = f1.baseName().toUpper();
-    QString f2up = f2.baseName().toUpper();
-
-    int n1 = 9999;
-    int n2 = 9999;
-
-    for (int i = 0; i < order.count(); ++i) {
-        const QString &pattern = order.at(i).toUpper();
-
-        // complete match ..................
-        if (f1up == pattern) {
-            n1 = i;
-        }
-
-        if (f2up == pattern) {
-            n2 = i;
-        }
-
-        // filename contains pattern .......
-        if (f1up.contains(pattern)) {
-            n1 = i + order.count();
-        }
-
-        if (f2up.contains(pattern)) {
-            n2 = i + order.count();
-        }
-    }
-
-    if (n1 != n2)
-        return n1 < n2;
-
-    // If we have 2 files with same name but in different directories,
-    // we choose the nearest (with the shorter path).
-    int l1 = f1.absoluteFilePath().length();
-    int l2 = f2.absoluteFilePath().length();
-    if (l1 != l2)
-        return l1 < l2;
-
-    return f1.absoluteFilePath() < f2.absoluteFilePath();
-}
-
-/**************************************
- *
- **************************************/
 QStringList Disc::searchCoverImages(const QString &startDir) const
 {
-    QFileInfoList files;
-
-    QStringList exts;
-    exts << "*.jpg";
-    exts << "*.jpeg";
-    exts << "*.png";
-    exts << "*.bmp";
-    exts << "*.tiff";
-
-    QQueue<QString> query;
-    query << startDir;
-
-    QSet<QString> processed;
-    while (!query.isEmpty()) {
-        QDir dir(query.dequeue());
-
-        QFileInfoList dirs = dir.entryInfoList(QDir::Dirs | QDir::Readable | QDir::NoDotAndDotDot);
-        foreach (QFileInfo d, dirs) {
-            if (d.isSymLink())
-                d = QFileInfo(d.symLinkTarget());
-
-            if (!processed.contains(d.absoluteFilePath())) {
-                processed << d.absoluteFilePath();
-                query << d.absoluteFilePath();
-            }
-        }
-
-        files << dir.entryInfoList(exts, QDir::Files | QDir::Readable);
-    }
-
-    QStringList preferedNames;
-    if (cue()) {
-        preferedNames << QFileInfo(cue()->filePath()).completeBaseName();
-    }
-
-    std::stable_sort(files.begin(), files.end(), [preferedNames](const QFileInfo &a, const QFileInfo &b) {
-        return compareCoverImages(a, b, preferedNames);
-    });
-
-    QStringList res;
-    foreach (QFileInfo f, files)
-        res << f.absoluteFilePath();
-
-    return res;
+    QString cueName = cue() ? QFileInfo(cue()->filePath()).completeBaseName() : "";
+    return CoverImage::searchCoverImages(startDir, cueName);
 }
 
 /**************************************
@@ -749,27 +657,8 @@ QStringList Disc::searchCoverImages(const QString &startDir) const
  **************************************/
 QString Disc::searchCoverImage(const QString &startDir) const
 {
-    QString res;
-
-    for (const QString &file : searchCoverImages(startDir)) {
-        QImage img(file);
-
-        if (img.isNull()) {
-            continue;
-        }
-
-        double ratio = double(img.width()) / double(img.height());
-
-        if (std::abs(1 - ratio) < 0.2) {
-            return file;
-        }
-
-        if (res.isEmpty()) {
-            res = file;
-        }
-    }
-
-    return res;
+    QString cueName = cue() ? QFileInfo(cue()->filePath()).completeBaseName() : "";
+    return CoverImage::searchCoverImage(startDir, cueName);
 }
 
 /**************************************

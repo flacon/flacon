@@ -31,12 +31,13 @@
 #include <QFile>
 #include <QDir>
 #include <QImage>
-#include "../disc.h"
+#include "coverimage.h"
 
 struct TestSearchCoverImage_Case
 {
     QStringList imgFiles;
     QString     expected;
+    QString     cueFileName;
 
     void clear()
     {
@@ -59,7 +60,7 @@ void TestFlacon::testSearchCoverImage()
         img.save(dir() + "/" + f);
     }
 
-    QString result = Disc::searchCoverImage(dir());
+    QString result = CoverImage::searchCoverImage(dir(), test.cueFileName);
     QString expected;
     if (!test.expected.isEmpty())
         expected = QFileInfo(dir() + "/" + test.expected).absoluteFilePath();
@@ -153,4 +154,88 @@ void TestFlacon::testSearchCoverImage_data()
     req.expected = "Art/01 front.jpg";
 
     QTest::newRow("08 Art/01 front.jpg") << req;
+
+    // .....................................
+    req.clear();
+    req.cueFileName = "The King's Singers [with The Gordon Langford Trio].cue";
+    req.imgFiles
+            << "1971 - The King's Singers [with The Gordon Langford Trio].jpg"
+            << "1986 - The Beatles Connection.jpg"
+            << "2003 - Christmas.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD01.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD02.jpg"
+            << "2013 - Let It Snow [with oboe Albrecht Mayer].jpg";
+
+    req.expected = "1971 - The King's Singers [with The Gordon Langford Trio].jpg";
+    QTest::newRow("09 Issue 264 [1]") << req;
+
+    // .....................................
+    req.clear();
+    req.cueFileName = "1986 - The Beatles Connection.cue";
+    req.imgFiles
+            << "1971 - The King's Singers [with The Gordon Langford Trio].jpg"
+            << "1986 - The Beatles Connection.jpg"
+            << "2003 - Christmas.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD01.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD02.jpg"
+            << "2013 - Let It Snow [with oboe Albrecht Mayer].jpg";
+
+    req.expected = "1986 - The Beatles Connection.jpg";
+    QTest::newRow("09 Issue 264 [2]") << req;
+
+    // .....................................
+    req.clear();
+    req.cueFileName = "2003 - Christmas.cue";
+    req.imgFiles
+            << "1971 - The King's Singers [with The Gordon Langford Trio].jpg"
+            << "1986 - The Beatles Connection.jpg"
+            << "2003 - Christmas.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD01.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD02.jpg"
+            << "2013 - Let It Snow [with oboe Albrecht Mayer].jpg";
+
+    req.expected = "2003 - Christmas.jpg";
+    QTest::newRow("09 Issue 264 [3]") << req;
+
+    // .....................................
+    req.clear();
+    req.cueFileName = "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD01.cue";
+    req.imgFiles
+            << "1971 - The King's Singers [with The Gordon Langford Trio].jpg"
+            << "1986 - The Beatles Connection.jpg"
+            << "2003 - Christmas.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD01.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD02.jpg"
+            << "2013 - Let It Snow [with oboe Albrecht Mayer].jpg";
+
+    req.expected = "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD01.jpg";
+    QTest::newRow("09 Issue 264 [4]") << req;
+
+    // .....................................
+    req.clear();
+    req.cueFileName = "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD02.cue";
+    req.imgFiles
+            << "1971 - The King's Singers [with The Gordon Langford Trio].jpg"
+            << "1986 - The Beatles Connection.jpg"
+            << "2003 - Christmas.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD01.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD02.jpg"
+            << "2013 - Let It Snow [with oboe Albrecht Mayer].jpg";
+
+    req.expected = "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD02.jpg";
+    QTest::newRow("09 Issue 264 [5]") << req;
+
+    // .....................................
+    req.clear();
+    req.cueFileName = "2013 - Let It Snow [with oboe Albrecht Mayer].cue";
+    req.imgFiles
+            << "1971 - The King's Singers [with The Gordon Langford Trio].jpg"
+            << "1986 - The Beatles Connection.jpg"
+            << "2003 - Christmas.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD01.jpg"
+            << "2010 - Bach - Christmas Oratorio [with WDR Band, arr. and cond. by Bill Dobbins] CD02.jpg"
+            << "2013 - Let It Snow [with oboe Albrecht Mayer].jpg";
+
+    req.expected = "2013 - Let It Snow [with oboe Albrecht Mayer].jpg";
+    QTest::newRow("09 Issue 264 [6]") << req;
 }

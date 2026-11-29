@@ -518,11 +518,12 @@ void encodeAudioFile(const QString &wavFileName, const QString &outFileName)
     ok = ok && (proc.exitStatus() == 0);
 
     if (!ok) {
-        QFAIL(QStringLiteral("Can't encode %1 %2:")
+        QString err = QString::fromUtf8(proc.readAll());
+        QFAIL(QStringLiteral("Can't encode %1 %2:%3")
                       .arg(program)
                       .arg(args.join(" "))
-                      .toLocal8Bit()
-              + proc.readAllStandardError());
+                      .arg(err)
+                      .toLocal8Bit());
     }
 
     if (!QFileInfo(outFileName).isFile()) {

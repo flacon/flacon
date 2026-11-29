@@ -30,6 +30,8 @@
 #include <QImageWriter>
 #include <QBuffer>
 #include "types.h"
+#include <QQueue>
+#include <QDir>
 #include <QDebug>
 
 #include <QLoggingCategory>
@@ -164,4 +166,134 @@ void CoverImage::saveAs(const QString &filePath) const
     }
     f.write(mData);
     f.close();
+}
+
+/**************************************
+ *
+ **************************************/
+static bool compareCoverImages(const QFileInfo &f1, const QFileInfo &f2, const QString &baseCueFileName)
+{
+    QStringList preferedNames;
+    if (!baseCueFileName.isEmpty()) {
+        preferedNames << baseCueFileName;
+    }
+    preferedNames << "COVER";
+    preferedNames << "FRONT";
+    preferedNames << "FOLDER";
+
+    QString f1up = f1.completeBaseName().toUpper();
+    QString f2up = f2.completeBaseName().toUpper();
+
+    int n1 = 9999;
+    int n2 = 9999;
+
+    for (int i = 0; i < preferedNames.count(); ++i) {
+        const QString &pattern = preferedNames.at(i).toUpper();
+
+        // complete match ..................
+        if (f1up == pattern) {
+            n1 = i;
+        }
+
+        if (f2up == pattern) {
+            n2 = i;
+        }
+
+        // filename contains pattern .......
+        if (f1up.contains(pattern)) {
+            n1 = i + preferedNames.count();
+        }
+
+        if (f2up.contains(pattern)) {
+            n2 = i + preferedNames.count();
+        }
+    }
+
+    if (n1 != n2)
+        return n1 < n2;
+
+    // If we have 2 files with same name but in different directories,
+    // we choose the nearest (with the shorter path).
+    int l1 = f1.absoluteFilePath().length();
+    int l2 = f2.absoluteFilePath().length();
+    if (l1 != l2)
+        return l1 < l2;
+
+    return f1.absoluteFilePath() < f2.absoluteFilePath();
+}
+
+/**************************************
+ *
+ **************************************/
+QString CoverImage::searchCoverImage(const QString &startDir, const QString &cueFileName)
+{
+    QString res;
+
+    for (const QString &file : searchCoverImages(startDir, cueFileName)) {
+        QImage img(file);
+
+        if (img.isNull()) {
+            continue;
+        }
+
+        double ratio = double(img.width()) / double(img.height());
+
+        if (std::abs(1 - ratio) < 0.2) {
+            return file;
+        }
+
+        if (res.isEmpty()) {
+            res = file;
+        }
+    }
+
+    return res;
+}
+
+/**************************************
+ *
+ **************************************/
+QStringList CoverImage::searchCoverImages(const QString &startDir, const QString &cueFileName)
+{
+    QString baseCueFileName = QFileInfo(cueFileName).completeBaseName().toUpper();
+
+    QFileInfoList files;
+
+    QStringList exts;
+    exts << "*.jpg";
+    exts << "*.jpeg";
+    exts << "*.png";
+    exts << "*.bmp";
+    exts << "*.tiff";
+
+    QQueue<QString> query;
+    query << startDir;
+
+    QSet<QString> processed;
+    while (!query.isEmpty()) {
+        QDir dir(query.dequeue());
+
+        QFileInfoList dirs = dir.entryInfoList(QDir::Dirs | QDir::Readable | QDir::NoDotAndDotDot);
+        foreach (QFileInfo d, dirs) {
+            if (d.isSymLink())
+                d = QFileInfo(d.symLinkTarget());
+
+            if (!processed.contains(d.absoluteFilePath())) {
+                processed << d.absoluteFilePath();
+                query << d.absoluteFilePath();
+            }
+        }
+
+        files << dir.entryInfoList(exts, QDir::Files | QDir::Readable);
+    }
+
+    std::stable_sort(files.begin(), files.end(), [baseCueFileName](const QFileInfo &a, const QFileInfo &b) {
+        return compareCoverImages(a, b, baseCueFileName);
+    });
+
+    QStringList res;
+    foreach (QFileInfo f, files)
+        res << f.absoluteFilePath();
+
+    return res;
 }
