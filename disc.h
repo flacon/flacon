@@ -31,6 +31,7 @@
 
 #include <QObject>
 #include <QImage>
+#include <QDir>
 
 class QFile;
 
@@ -85,15 +86,15 @@ public:
     void addInternetTags(const QVector<InternetTags> &tags);
     bool addInternetTags(const InternetTags &newTags);
 
-    void searchCoverImage(bool replaceExisting = false);
-
     QString coverImageFile() const { return mCoverImageFile; }
     void    setCoverImageFile(const QString &fileName);
     QImage  coverImagePreview() const;
     QImage  coverImage() const;
 
-    QStringList searchCoverImages(const QString &startDir) const;
-    QString     searchCoverImage(const QString &startDir) const;
+    void        searchCoverImage();
+    QStringList searchCoverImages() const;
+
+    QDir dir() const;
 
 public:
     // Tags

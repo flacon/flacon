@@ -62,6 +62,9 @@ static QString formatToMimeType(const QByteArray &format)
     return "";
 }
 
+/**************************************
+ *
+ **************************************/
 static CoverImage::Format formatStrToFormat(const QByteArray &format)
 {
     QByteArray fmt = format.toUpper();
@@ -82,6 +85,9 @@ static CoverImage::Format formatStrToFormat(const QByteArray &format)
     return CoverImage::Format::Unknown;
 }
 
+/**************************************
+ *
+ **************************************/
 QString CoverImage::fileExt() const
 {
     // clang-format off
@@ -103,6 +109,9 @@ QString CoverImage::fileExt() const
     return "";
 }
 
+/**************************************
+ *
+ **************************************/
 CoverImage::CoverImage(const QString &inFilePath, uint size)
 {
 
@@ -149,12 +158,18 @@ CoverImage::CoverImage(const QString &inFilePath, uint size)
     }
 }
 
+/**************************************
+ *
+ **************************************/
 void CoverImage::saveTmpFile(const QString &filePath)
 {
     mTmpFilePath = filePath;
     saveAs(mTmpFilePath);
 }
 
+/**************************************
+ *
+ **************************************/
 void CoverImage::saveAs(const QString &filePath) const
 {
     QFile f(filePath);
@@ -225,7 +240,7 @@ static bool compareCoverImages(const QFileInfo &f1, const QFileInfo &f2, const Q
 /**************************************
  *
  **************************************/
-QString CoverImage::searchCoverImage(const QString &startDir, const QString &cueFileName)
+QString CoverImage::searchCoverImage(const QDir &startDir, const QString &cueFileName)
 {
     QString res;
 
@@ -253,7 +268,7 @@ QString CoverImage::searchCoverImage(const QString &startDir, const QString &cue
 /**************************************
  *
  **************************************/
-QStringList CoverImage::searchCoverImages(const QString &startDir, const QString &cueFileName)
+QStringList CoverImage::searchCoverImages(const QDir &startDir, const QString &cueFileName)
 {
     QString baseCueFileName = QFileInfo(cueFileName).completeBaseName().toUpper();
 
@@ -266,7 +281,7 @@ QStringList CoverImage::searchCoverImages(const QString &startDir, const QString
     exts << "*.bmp";
     exts << "*.tiff";
 
-    QQueue<QString> query;
+    QQueue<QDir> query;
     query << startDir;
 
     QSet<QString> processed;

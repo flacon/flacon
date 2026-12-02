@@ -58,8 +58,6 @@ private slots:
 private:
     explicit CoverDialog(QWidget *parent = nullptr);
 
-    void scan(const QString &startDir);
-
     Ui::CoverDialog *ui;
     QPointer<Disc>   mDisc;
     QIcon            mEmptyIcon;

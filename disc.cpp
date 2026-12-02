@@ -31,7 +31,6 @@
 #include "assert.h"
 #include <QFileInfo>
 #include <QStringList>
-#include <QDir>
 #include <QQueue>
 #include <QtAlgorithms>
 #include <QDebug>
@@ -60,20 +59,20 @@ Disc::~Disc()
 /**************************************
  *
  **************************************/
-void Disc::searchCoverImage(bool replaceExisting)
+void Disc::searchCoverImage()
 {
-    if (!replaceExisting && !mCoverImageFile.isEmpty()) {
-        return;
-    }
+    QString cueName    = cue() ? QFileInfo(cue()->filePath()).filePath() : "";
+    mCoverImagePreview = QImage();
+    mCoverImageFile    = CoverImage::searchCoverImage(dir(), cueName);
+}
 
-    QString filePath = mCue ? cueFilePath() : mAudioFile.filePath();
-
-    // Search cover ...................
-    if (!filePath.isEmpty()) {
-        QString dir        = QFileInfo(filePath).dir().absolutePath();
-        mCoverImagePreview = QImage();
-        mCoverImageFile    = searchCoverImage(dir);
-    }
+/**************************************
+ *
+ **************************************/
+QStringList Disc::searchCoverImages() const
+{
+    QString cueName = cue() ? QFileInfo(cue()->filePath()).filePath() : "";
+    return CoverImage::searchCoverImages(dir(), cueName);
 }
 
 /**************************************
@@ -646,19 +645,15 @@ QImage Disc::coverImage() const
 /**************************************
  *
  **************************************/
-QStringList Disc::searchCoverImages(const QString &startDir) const
+QDir Disc::dir() const
 {
-    QString cueName = cue() ? QFileInfo(cue()->filePath()).completeBaseName() : "";
-    return CoverImage::searchCoverImages(startDir, cueName);
-}
+    QString        filePath = mCue ? cueFilePath() : mAudioFile.filePath();
+    constexpr auto prefix   = QLatin1StringView("embedded:");
+    if (filePath.startsWith(prefix)) {
+        filePath = filePath.mid(prefix.size());
+    }
 
-/**************************************
- *
- **************************************/
-QString Disc::searchCoverImage(const QString &startDir) const
-{
-    QString cueName = cue() ? QFileInfo(cue()->filePath()).completeBaseName() : "";
-    return CoverImage::searchCoverImage(startDir, cueName);
+    return QFileInfo(filePath).dir();
 }
 
 /**************************************

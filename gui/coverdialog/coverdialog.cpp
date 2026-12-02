@@ -98,10 +98,19 @@ void CoverDialog::setDisc(Disc *disc)
         return;
     }
 
-    QString filePath = (disc->cue()) ? disc->cueFilePath() : disc->tracks().first()->audioFile().filePath();
-    QString startDir = QFileInfo(filePath).absoluteDir().absolutePath();
+    QString curFile = mDisc->coverImageFile();
+    foreach (QString f, mDisc->searchCoverImages()) {
+        QFileInfo            file(f);
+        AsyncListWidgetItem *item = new AsyncListWidgetItem(ui->coverView);
+        item->setText(file.baseName());
+        item->setData(FileNameRole, file.absoluteFilePath());
+        item->setIcon(mEmptyIcon);
+        item->setIconAsync(file.absoluteFilePath());
 
-    scan(startDir);
+        if (file.absoluteFilePath() == curFile)
+            ui->coverView->setCurrentItem(item);
+    }
+
     ui->coverView->setGridSize(QSize(140, 160));
 }
 
@@ -136,24 +145,5 @@ void CoverDialog::buttonClicked(QAbstractButton *button)
         mDisc->setCoverImageFile("");
         this->accept();
         return;
-    }
-}
-
-/************************************************
- *
- ************************************************/
-void CoverDialog::scan(const QString &startDir)
-{
-    QString curFile = mDisc->coverImageFile();
-    foreach (QString f, mDisc->searchCoverImages(startDir)) {
-        QFileInfo            file(f);
-        AsyncListWidgetItem *item = new AsyncListWidgetItem(ui->coverView);
-        item->setText(file.baseName());
-        item->setData(FileNameRole, file.absoluteFilePath());
-        item->setIcon(mEmptyIcon);
-        item->setIconAsync(file.absoluteFilePath());
-
-        if (file.absoluteFilePath() == curFile)
-            ui->coverView->setCurrentItem(item);
     }
 }

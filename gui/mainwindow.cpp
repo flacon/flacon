@@ -377,7 +377,7 @@ void MainWindow::setCueForDisc(Disc *disc)
         }
 
         if (newDir != oldDir) {
-            disc->searchCoverImage(false);
+            disc->searchCoverImage();
         }
     }
     catch (FlaconError &err) {

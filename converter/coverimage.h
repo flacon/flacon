@@ -28,12 +28,13 @@
 
 #include <QString>
 #include <QSize>
+#include <QDir>
 
 class CoverImage
 {
 public:
-    static QStringList searchCoverImages(const QString &startDir, const QString &cueFileName);
-    static QString     searchCoverImage(const QString &startDir, const QString &cueFileName);
+    static QStringList searchCoverImages(const QDir &startDir, const QString &cueFileName);
+    static QString     searchCoverImage(const QDir &startDir, const QString &cueFileName);
 
 public:
     CoverImage()                        = default;
