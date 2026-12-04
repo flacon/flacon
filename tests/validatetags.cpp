@@ -129,6 +129,11 @@ void validateTags(const QString &filePath, const QMap<QString, QVariant> &expect
  **************************************/
 QVariant readTag(const QString &filePath, const QString &tag)
 {
+    if (!QFile::exists(filePath)) {
+        FAIL(QStringLiteral("File not exist '%1'").arg(filePath).toLocal8Bit());
+        return {};
+    }
+
 #ifdef Q_OS_WIN
     TagLib::FileRef f(filePath.toStdWString().c_str());
 #else
@@ -143,4 +148,31 @@ QVariant readTag(const QString &filePath, const QString &tag)
     TagLib::PropertyMap properties = f.file()->properties();
 
     return getTag(properties, tag.toUtf8());
+}
+
+/**************************************
+ *
+ **************************************/
+void dumpTags(const QString &filePath)
+{
+    if (!QFile::exists(filePath)) {
+        QFAIL(QStringLiteral("File not exist '%1'").arg(filePath).toLocal8Bit());
+    }
+
+#ifdef Q_OS_WIN
+    TagLib::FileRef f(filePath.toStdWString().c_str());
+#else
+    TagLib::FileRef f(filePath.toLocal8Bit().constData());
+#endif
+
+    if (f.isNull() || !f.file() || !f.file()->isValid()) {
+        QFAIL(QStringLiteral("Can't open audio file '%1'").arg(filePath).toLocal8Bit());
+    }
+
+    TagLib::PropertyMap properties = f.file()->properties();
+    qDebug() << " =======================================";
+    for (auto it = properties.begin(); it != properties.end(); ++it) {
+        qDebug() << " *" << it->first.toCString() << it->second.toString(" ").toCString(true);
+    }
+    qDebug() << " =======================================";
 }

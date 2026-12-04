@@ -32,5 +32,6 @@
 
 void     validateTags(const QString &filePath, const QMap<QString, QVariant> &expectedTags);
 QVariant readTag(const QString &filePath, const QString &tag);
+void     dumpTags(const QString &filePath);
 
 #endif // VALIDATETAGS_H

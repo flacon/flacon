@@ -496,6 +496,7 @@ bool ConverterTest::checkReplayGain()
 
                     if (!ok) {
                         qWarning() << QStringLiteral("Can't convert actual value \"%1\" to double (tag: %2)").arg(actual.toString(), tag).toLocal8Bit();
+                        dumpTags(mOutDir + "/" + file);
                         errors = true;
                         continue;
                     }
@@ -513,6 +514,7 @@ bool ConverterTest::checkReplayGain()
                 double max = expected.toDouble() + delta;
                 if (act < min || act > max) {
                     printError(file, tag, actual, expected);
+                    dumpTags(mOutDir + "/" + file);
                     errors = true;
                 }
             }
