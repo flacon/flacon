@@ -32,6 +32,7 @@
 #include "formats_out/metadatawriter.h"
 #include <QJsonObject>
 #include "math.h"
+#include "validatetags.h"
 
 using TagsMap = QMap<QString, QVariant>;
 
@@ -65,26 +66,26 @@ static QJsonObject readSpec(const QString &specFileName)
 
 static void setTags(Disc *disk, const QMap<QString, QVariant> &tags)
 {
-    QMap<QString, AlbumTags::TagId> albumTags;
-    QMap<QString, TrackTags::TagId> trackTags;
+    // clang-format off
+    QMap<QString, AlbumTags::TagId> albumTags = {
+        { "ALBUM",          AlbumTags::TagId::Album },
+        { "CATALOGNUMBER",  AlbumTags::TagId::Catalog },
+        { "CdTextfile",     AlbumTags::TagId::CdTextfile },
+        { "DISCID",         AlbumTags::TagId::DiscId },
+        { "ALBUMARTIST",    AlbumTags::TagId::AlbumPerformer },
+    };
 
-    {
-        QMetaEnum metaEnum = QMetaEnum::fromType<AlbumTags::TagId>();
-        for (int i = 0; i < metaEnum.keyCount(); ++i) {
-            int     value   = metaEnum.value(i);
-            QString name    = metaEnum.valueToKey(value);
-            albumTags[name] = AlbumTags::TagId(value);
-        }
-    }
-
-    {
-        QMetaEnum metaEnum = QMetaEnum::fromType<TrackTags::TagId>();
-        for (int i = 0; i < metaEnum.keyCount(); ++i) {
-            int     value   = metaEnum.value(i);
-            QString name    = metaEnum.valueToKey(value);
-            trackTags[name] = TrackTags::TagId(value);
-        }
-    }
+    QMap<QString, TrackTags::TagId> trackTags {
+        { "COMMENT",    TrackTags::TagId::Comment},
+        { "DATE",       TrackTags::TagId::Date},
+        { "GENRE",      TrackTags::TagId::Genre},
+        { "FLAGS",      TrackTags::TagId::Flags},
+        { "ISRC",       TrackTags::TagId::Isrc},
+        { "TITLE",      TrackTags::TagId::Title},
+        { "ARTIST",     TrackTags::TagId::Performer},
+        { "COMPOSER",   TrackTags::TagId::SongWriter},
+    };
+    // clang-format on
 
     for (const QString &key : tags.keys()) {
         if (albumTags.contains(key)) {
@@ -112,46 +113,44 @@ void TestFlacon::testMetaDataWriter()
     createCue("in.cue");
     Cue cue("in.cue");
 
-    // Older versions of mediainfo have a bug, and incorrectly display the lone "AlbumPerformer" tag.
-    if (fileType == "WV" && allTags.keys().join("") == "AlbumPerformer") {
-        // QTest::qSkip("Older versions of mediainfo have a bug, and incorrectly display the lone 'AlbumPerformer' tag.", __FILE__, __LINE__);
-        return;
-    }
+    try {
+        QString ext       = fileType.toUpper() == "AAC" ? "mp4" : fileType.toLower();
+        QString audioFile = QString("out.%1").arg(ext);
+        encodeAudioFile("../../1sec.wav", audioFile);
 
-    QString audioFile = QString("out.%1").arg(fileType.toLower());
-    encodeAudioFile("../../1sec.wav", audioFile);
+        QList<TagsMap> cases;
+        cases << allTags;
 
-    QList<TagsMap> cases;
-    cases << allTags;
-
-    for (uint i = 0; i < pow(2, allTags.count()); ++i) {
-        TagsMap tags;
-        for (int t = 0; t < allTags.count(); ++t) {
-            if ((i) & (1 << (t))) {
-                QString key = allTags.keys().at(t);
-                tags[key]   = allTags[key];
+        for (uint i = 0; i < pow(2, allTags.count()); ++i) {
+            TagsMap tags;
+            for (int t = 0; t < allTags.count(); ++t) {
+                if ((i) & (1 << (t))) {
+                    QString key = allTags.keys().at(t);
+                    tags[key]   = allTags[key];
+                }
             }
+            cases << tags;
         }
-        cases << tags;
+
+        for (const TagsMap &tags : cases) {
+            Disc disk;
+            disk.setCue(cue);
+            setTags(&disk, tags);
+
+            Profile         profile;
+            OutFormat      *format = OutFormat::formatForId(fileType);
+            MetadataWriter *writer = format->createMetadataWriter(profile, audioFile);
+
+            writer->setTags(*disk.tracks().at(0));
+            writer->save();
+
+            delete writer;
+
+            validateTags(audioFile, tags);
+        }
     }
-
-    for (const TagsMap &tags : cases) {
-        Disc disk;
-        disk.setCue(cue);
-        setTags(&disk, tags);
-
-        Profile         profile;
-        OutFormat      *format = OutFormat::formatForId(fileType);
-        MetadataWriter *writer = format->createMetadataWriter(profile, audioFile);
-
-        writer->setTags(*disk.tracks().at(0));
-        writer->save();
-
-        delete writer;
-
-        Mediainfo mediaInfo(audioFile);
-        mediaInfo.save(audioFile + ".json");
-        mediaInfo.validateTags(tags);
+    catch (FlaconError &err) {
+        FAIL(err.what());
     }
 }
 

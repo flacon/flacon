@@ -444,7 +444,7 @@ void encodeAudioFile(const QString &wavFileName, const QString &outFileName)
         args << "-c2000";
     }
 
-    else if (ext == "aac") {
+    else if (ext == "mp4") {
         program = "faac";
         args << "-w";
         args << "-o" << outFileName;
@@ -507,7 +507,7 @@ void encodeAudioFile(const QString &wavFileName, const QString &outFileName)
     }
 
     else {
-        QFAIL(QStringLiteral("Can't create file '%1': unknown file format").arg(outFileName).toLocal8Bit());
+        throw FlaconError(QStringLiteral("Can't create file '%1': unknown file format").arg(outFileName));
     }
 
     bool     ok = true;
@@ -612,186 +612,6 @@ bool compareCue(const QString &result, const QString &expected, QString *error, 
     }
 
     return true;
-}
-
-/************************************************
-
- ************************************************/
-Mediainfo::Mediainfo(const QString &fileName) :
-    mFileName(fileName)
-{
-    if (!QFileInfo::exists(fileName)) {
-        throw FlaconError(QStringLiteral("Can't read mediainfo to file '%1' (file don't exists').").arg(mFileName));
-    }
-
-    mFileExt = QFileInfo(fileName).suffix().toLower();
-
-    QStringList args;
-    args << "--Full";
-    args << "--Output=JSON";
-    args << mFileName;
-
-    QProcess proc;
-    proc.setEnvironment(QStringList("LANG=en_US.UTF-8"));
-    proc.start(qApp->applicationDirPath() + "/mediainfo", args);
-    proc.waitForFinished();
-    if (proc.exitCode() != 0) {
-        QString err = QString::fromLocal8Bit(proc.readAll());
-        FAIL(QStringLiteral("Can't read tags from \"%1\": %2").arg(mFileName).arg(err).toLocal8Bit());
-    }
-
-    QByteArray data = proc.readAllStandardOutput();
-    mJsonDoc        = QJsonDocument::fromJson(data);
-}
-
-/************************************************
-
- ************************************************/
-void Mediainfo::save(const QString &fileName)
-{
-    QFile file(fileName);
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(mJsonDoc.toJson(QJsonDocument::Indented));
-        file.close();
-    }
-}
-
-/************************************************
-
- ************************************************/
-QVariant Mediainfo::value(const QString &key)
-{
-    QJsonArray arr = mJsonDoc["media"]["track"].toArray();
-
-    QStringList path = key.split("/");
-
-    if (path.isEmpty()) {
-        return {};
-    }
-
-    for (QJsonValue v : arr) {
-        QJsonObject obj = v.toObject();
-        QVariant    res = search(obj, path);
-
-        if (!res.isNull()) {
-            return res;
-        }
-    }
-    return {};
-}
-
-/**************************************
- * Validate tags
- **************************************/
-void Mediainfo::validateTags(const QMap<QString, QVariant> &expected)
-{
-    bool tagsError = false;
-    try {
-        foreach (auto tag, expected.keys()) {
-
-            QString  path   = tagToJsonPath(tag);
-            QVariant actual = value(path);
-            QVariant expect = expected.value(tag);
-
-            if (tag == "extra/CUESHEET") {
-                actual = '\n' + trimmCueSheet(actual.toByteArray());
-                expect = '\n' + trimmCueSheet(expect.toByteArray());
-            }
-
-            if (actual != expect) {
-                printError(mFileName, tag, actual, expect);
-                tagsError = true;
-            }
-        }
-    }
-    catch (const FlaconError &err) {
-        QFAIL(err.what());
-    }
-
-    if (tagsError) {
-        qWarning() << "metadata.json";
-        for (const QByteArray &line : mJsonDoc.toJson(QJsonDocument::Indented).split('\n')) {
-            qWarning().noquote().nospace() << line;
-        }
-        QFAIL(QString("Some tags not the same. [%1]").arg(expected.keys().join(' ')).toLocal8Bit());
-    }
-}
-
-/**************************************
- * Validate tags
- **************************************/
-void Mediainfo::validateTags(const QJsonObject &expected)
-{
-    QMap<QString, QVariant> map;
-    for (const QString &key : expected.keys()) {
-        map[key] = expected[key].toVariant();
-    }
-
-    validateTags(map);
-}
-
-/**************************************
- *
- **************************************/
-QByteArray Mediainfo::trimmCueSheet(const QByteArray &cue) const
-{
-    QByteArray res;
-    for (QByteArray line : cue.split('/')) {
-        line = line.trimmed();
-        if (!line.isEmpty()) {
-            res += line;
-            res += '\n';
-        }
-    }
-
-    return res;
-}
-
-/**************************************
- *
- **************************************/
-void Mediainfo::printError(const QString &file, const QString &tag, const QVariant &actual, const QVariant &expected) const
-{
-    qWarning().noquote() << "Compared values are not the same:";
-    qWarning().noquote() << "    File: " << file;
-    qWarning().noquote() << "    Tag:  " << tag;
-    qWarning().noquote() << "";
-    qWarning().noquote() << "    Actual str   :" << QString::fromLocal8Bit(actual.toByteArray());
-    qWarning().noquote() << "    Expected str :" << QString::fromLocal8Bit(expected.toByteArray());
-    qWarning().noquote() << "    Actual hex   :" << actual.toByteArray().toHex(' ').data();
-    qWarning().noquote() << "    Expected hex :" << expected.toByteArray().toHex(' ').data();
-}
-
-/**************************************
- *
- **************************************/
-QString Mediainfo::tagToJsonPath(const QString &tag) const
-{
-    // clang-format off
-    if (mFileExt == "wv") {
-        if (tag == "AlbumPerformer") return "extra/ALBUM_ARTIST";
-    }
-
-    if (tag == "Date")           return "Recorded_Date";
-    if (tag == "AlbumPerformer") return "Album_Performer";
-    if (tag == "SongWriter")     return "Composer";
-    if (tag == "Catalog")        return "extra/CATALOGNUMBER";
-
-    return tag;
-    // clang-format on
-}
-
-/**************************************
- *
- **************************************/
-QVariant Mediainfo::search(const QJsonObject &root, const QStringList &path) const
-{
-    QJsonObject obj = root;
-    for (const QString &key : path.mid(0, path.length() - 1)) {
-        obj = obj.take(key).toObject();
-    }
-
-    return obj.take(path.last()).toVariant();
 }
 
 void expandWavFile(const QString &fileName)

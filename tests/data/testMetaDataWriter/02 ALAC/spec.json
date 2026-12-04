@@ -2,15 +2,15 @@
     "fileType": "ALAC",
 
     "tags": {
-        "Album": "Album TAG",
-        "AlbumPerformer": "AlbumArtist TAG",
-        "Catalog": "1234567890123",
+        "ALBUM": "Album TAG",
+        "ALBUMARTIST": "AlbumArtist TAG",
+        "CATALOGNUMBER": "1234567890123",
 
-        "Comment": "Comment TAG",
-        "Date": "Date TAG",
-        "Genre": "Genre TAG",
-        "Title": "Title TAG",
-        "Performer": "Performer TAG",
-        "SongWriter": "SongWriter TAG"
+        "COMMENT": "Comment TAG",
+        "DATE": "Date TAG",
+        "GENRE": "Genre TAG",
+        "TITLE": "Title TAG",
+        "ARTIST": "Performer TAG",
+        "COMPOSER": "SongWriter TAG"
     }
 }

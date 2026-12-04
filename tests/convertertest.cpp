@@ -34,6 +34,7 @@
 #include <QJsonArray>
 
 #include "tools.h"
+#include "validatetags.h"
 
 static QString findFile(const QString &dir, const QString &pattern)
 {
@@ -436,9 +437,7 @@ void ConverterTest::check()
         }
         spec.endGroup();
 
-        Mediainfo mediainfo(mOutDir + "/" + file);
-        mediainfo.save(mOutDir + "/" + file + ".json");
-        mediainfo.validateTags(tags);
+        validateTags(mOutDir + "/" + file, tags);
     }
     spec.endGroup();
 
@@ -468,12 +467,9 @@ bool ConverterTest::checkReplayGain()
         try {
             QString file = findFile(mOutDir, group);
 
-            Mediainfo mediainfo(mOutDir + "/" + file);
-            mediainfo.save(mOutDir + "/" + file + ".json");
-
             foreach (auto tag, spec.allKeys()) {
 
-                QVariant actual   = mediainfo.value(tag);
+                QVariant actual   = readTag(mOutDir + "/" + file, tag);
                 QVariant expected = spec.value(tag);
 #if DEBUG_REPLAY_GAIN
                 qDebug() << "*******************";
