@@ -648,7 +648,7 @@ QImage Disc::coverImage() const
 QDir Disc::dir() const
 {
     QString        filePath = mCue ? cueFilePath() : mAudioFile.filePath();
-    constexpr auto prefix   = QLatin1StringView("embedded:");
+    constexpr auto prefix   = QLatin1String("embedded:");
     if (filePath.startsWith(prefix)) {
         filePath = filePath.mid(prefix.size());
     }
