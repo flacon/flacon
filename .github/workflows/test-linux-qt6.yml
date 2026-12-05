@@ -70,9 +70,9 @@ jobs:
       shell: bash
       working-directory: ${{github.workspace}}/build
       run: |
-        git clone --depth 1 https://github.com/flacon/alacenc.git --branch v0.4.1 alacenc || true
+        git clone --depth 1 https://github.com/flacon/alacenc.git --branch v0.4.2 alacenc || true
         cd alacenc
-        cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_POLICY_VERSION_MINIMUM=3.5 .
+        cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr .
         make -j$(nproc)
         sudo make install
 
@@ -96,7 +96,7 @@ jobs:
       working-directory: ${{github.workspace}}/build
       shell: bash
       run: |
-        cmake -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DBUILD_TESTS=Yes -DUSE_QT5=OFF -DUSE_QT6=ON $GITHUB_WORKSPACE
+        cmake -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DBUILD_TESTS=Yes $GITHUB_WORKSPACE
         make -j 8
 
     - name: Run Tests
