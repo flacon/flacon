@@ -61,7 +61,7 @@ jobs:
         cd mac
         ./configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info LDFLAGS="-Wl,-z,defs" --enable-assembly=yes
         make -j$(nproc)
-        make install
+        sudo make install
 
 
     ###################################
@@ -74,7 +74,7 @@ jobs:
         cd alacenc
         cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr .
         make -j$(nproc)
-        make install
+        sudo make install
 
 
     ###################################
@@ -86,8 +86,8 @@ jobs:
         git clone --depth 1 https://github.com/SokoloffA/ttaenc.git ttaenc || true
         cd ttaenc
         make -j$(nproc)
-        install -d "/usr/bin"
-        install ttaenc "/usr/bin"
+        sudo install -d "/usr/bin"
+        sudo install ttaenc "/usr/bin"
 
 
     ###################################
