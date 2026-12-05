@@ -70,8 +70,6 @@ private slots:
     void setControlsEnable();
     void refreshEdits();
 
-    void openAddFileDialog();
-
     void setCueForDisc(Disc *disc);
     void setAudioForDisc(Disc *disc, int audioFileNum);
     void setCoverImage(Disc *disc);
@@ -92,6 +90,8 @@ private slots:
     void configureEncoder();
 
     void downloadInfo();
+
+    void openAddFileDialog();
     void openScanDialog();
 
     void openAboutDialog();
