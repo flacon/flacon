@@ -736,14 +736,31 @@ QString MainWindow::getOpenFileFilter(bool includeAudio, bool includeCue)
  ************************************************/
 void MainWindow::openAddFileDialog()
 {
-    QString     flt       = getOpenFileFilter(true, true);
-    QStringList fileNames = QFileDialog::getOpenFileNames(this, tr("Add CUE or audio file", "OpenFile dialog title"), lastDir(), flt);
+    GuiSettings settings;
+    QString     flt = getOpenFileFilter(true, true);
+
+    QFileDialog dialog(this, tr("Add CUE or audio file", "OpenFile dialog title"), lastDir(), flt);
+    dialog.setFileMode(QFileDialog::ExistingFiles);
+
+    QString lastEnteredDir = lastDir();
+    connect(&dialog, &QFileDialog::directoryEntered, this, [&lastEnteredDir](const QString &path) {
+        if (!path.isEmpty()) {
+            lastEnteredDir = path;
+        }
+    });
+
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+
+    QStringList fileNames = dialog.selectedFiles();
 
     if (fileNames.isEmpty()) {
         return;
     }
 
-    GuiSettings().setValue(SETTINGS_LASTDIR_KEY, QFileInfo(fileNames.last()).dir().path());
+    const QString dirToSave = !lastEnteredDir.isEmpty() ? lastEnteredDir : QFileInfo(fileNames.last()).dir().path();
+    settings.setValue(SETTINGS_LASTDIR_KEY, dirToSave);
 
     foreach (const QString &fileName, fileNames) {
         addFile(fileName);
@@ -891,10 +908,26 @@ void MainWindow::removeTrackFromDisk(Disc *disk, int trackIndex)
 void MainWindow::openScanDialog()
 {
     GuiSettings settings;
-    QString     dir = QFileDialog::getExistingDirectory(this, tr("Add Folder"), lastDir());
 
-    if (!dir.isEmpty()) {
-        settings.setValue(SETTINGS_LASTDIR_KEY, dir);
+    QFileDialog dialog(this, tr("Add Folder"), lastDir());
+    dialog.setFileMode(QFileDialog::Directory);
+    dialog.setOption(QFileDialog::ShowDirsOnly, true);
+
+    QString lastEnteredDir = lastDir();
+    connect(&dialog, &QFileDialog::directoryEntered, this, [&lastEnteredDir](const QString &path) {
+        if (!path.isEmpty()) {
+            lastEnteredDir = path;
+        }
+    });
+
+    if (dialog.exec() == QDialog::Accepted) {
+        const QString dir = dialog.selectedFiles().value(0);
+        if (dir.isEmpty()) {
+            return;
+        }
+
+        const QString dirToSave = !lastEnteredDir.isEmpty() ? lastEnteredDir : dir;
+        settings.setValue(SETTINGS_LASTDIR_KEY, dirToSave);
         scanDir(dir);
     }
 }
