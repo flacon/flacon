@@ -27,6 +27,7 @@
 #include <QTest>
 #include <taglib/fileref.h>
 #include <taglib/tag.h>
+#include <taglib/taglib.h>
 #include <taglib/tpropertymap.h>
 #include "../types.h"
 #include "tools.h"
@@ -171,6 +172,8 @@ void dumpTags(const QString &filePath)
 
     TagLib::PropertyMap properties = f.file()->properties();
     qDebug() << " =======================================";
+    qDebug().noquote() << " TagLib version:" << QString("%1.%2.%3").arg(TAGLIB_MAJOR_VERSION).arg(TAGLIB_MINOR_VERSION).arg(TAGLIB_PATCH_VERSION);
+
     for (auto it = properties.begin(); it != properties.end(); ++it) {
         qDebug() << " *" << it->first.toCString() << it->second.toString(" ").toCString(true);
     }

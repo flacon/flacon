@@ -41,25 +41,10 @@ jobs:
         sudo apt-get -y install software-properties-common
         sudo add-apt-repository -y ppa:flacon
         sudo apt-get -y update
-        sudo apt-get -y install build-essential pkg-config cmake libgl1-mesa-dev qt6-base-dev qt6-tools-dev-tools qt6-tools-dev qt6-l10n-tools libuchardet-dev
+        sudo apt-get -y install build-essential pkg-config cmake libgl1-mesa-dev qt6-base-dev qt6-tools-dev-tools qt6-tools-dev qt6-l10n-tools libuchardet-dev libtag-dev
         sudo apt-get -y install libavcodec-dev libavformat-dev libavfilter-dev libavutil-dev
         sudo apt-get -y install flac mac alacenc vorbis-tools wavpack lame vorbisgain mp3gain ttaenc faac opus-tools sox
         sudo apt-get -y install libyaml-cpp-dev
-
-    ###################################
-    #
-    - name: Build taglib
-      working-directory: ${{ env.PREFIX }}
-      run: |
-          git clone --depth 1 https://github.com/taglib/taglib.git --branch v${{env.TAGLIB_VERSION}} taglib
-          cd taglib && git submodule update --init --recursive && cd ..
-          cmake -S taglib -B taglib/build \
-            -DCMAKE_INSTALL_PREFIX="${{ env.PREFIX }}" \
-            -DCMAKE_OSX_ARCHITECTURES=${{ inputs.arch }} \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=${{ env.OSX_DEPLOYMENT_TARGET }} \
-            -DBUILD_SHARED_LIBS=ON
-          cmake --build taglib/build -j$(sysctl -n hw.ncpu)
-          cmake --install taglib/build
 
     - name: Create Build Environment
       run: cmake -E make_directory ${{github.workspace}}/build
