@@ -36,6 +36,10 @@ struct AboutInfoItem
     QString description;
 };
 
+namespace Ui {
+class AboutDialog;
+}
+
 class AboutInfo : public QList<AboutInfoItem>
 {
 public:
@@ -44,16 +48,19 @@ public:
     void    add(const QString &name, const QString &url, const QString &description = nullptr);
 };
 
-class AboutDialog : public QDialog, private Ui::AboutDialog
+class AboutDialog : public QDialog
 {
     Q_OBJECT
 public:
     explicit AboutDialog(QWidget *parent = nullptr);
+    ~AboutDialog();
 
 protected:
     void paintEvent(QPaintEvent *event) override;
 
 private:
+    Ui::AboutDialog *ui;
+
     QString titleText() const;
     QString descriptionText() const;
     QString copyrightText() const;
@@ -64,7 +71,6 @@ private:
     AboutInfo authorsInfo() const;
     AboutInfo thanksInfo() const;
     QString   translationsText() const;
-    AboutInfo programsInfo() const;
 };
 
 #endif // ABOUTDIALOG_H
