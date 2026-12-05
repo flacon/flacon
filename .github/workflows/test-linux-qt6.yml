@@ -72,7 +72,7 @@ jobs:
       run: |
         git clone --depth 1 https://github.com/flacon/alacenc.git --branch v0.4.1 alacenc || true
         cd alacenc
-        cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr .
+        cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_POLICY_VERSION_MINIMUM=3.5 .
         make -j$(nproc)
         sudo make install
 
