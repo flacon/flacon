@@ -36,18 +36,19 @@
 
  ************************************************/
 AboutDialog::AboutDialog(QWidget *parent) :
-    QDialog(parent)
+    QDialog(parent),
+    ui(new Ui::AboutDialog)
 {
-    setupUi(this);
+    ui->setupUi(this);
+
     setWindowTitle(tr("About Flacon"));
 
     this->layout()->setSpacing(10);
-    titleLabel->setStyleSheet("#titleLabel { color: #FFFFFF; }");
+    ui->titleLabel->setStyleSheet("#titleLabel { color: #FFFFFF; }");
 
-    authorsEdit->viewport()->setAutoFillBackground(false);
-    thanksEdit->viewport()->setAutoFillBackground(false);
-    translationsEdit->viewport()->setAutoFillBackground(false);
-    programsEdit->viewport()->setAutoFillBackground(false);
+    ui->authorsEdit->viewport()->setAutoFillBackground(false);
+    ui->thanksEdit->viewport()->setAutoFillBackground(false);
+    ui->translationsEdit->viewport()->setAutoFillBackground(false);
 
     QString css = "<style TYPE='text/css'> "
                   "body { font-family: sans-serif;} "
@@ -59,21 +60,30 @@ AboutDialog::AboutDialog(QWidget *parent) :
                   ".techInfoKey { white-space: nowrap ; margin: 0 20px 0 16px; } "
                   "</style>";
 
-    titleLabel->setText(css + titleText());
-    titleLabel->setOpenExternalLinks(true);
+    ui->titleLabel->setText(css + titleText());
+    ui->titleLabel->setOpenExternalLinks(true);
 
-    aboutLabel->setText(descriptionText() + "<br><br><br>" + copyrightText() + "<hr>" +
+    ui->aboutLabel->setText(descriptionText() + "<br><br><br>" + copyrightText() + "<hr>" +
 
-                        tr("Homepage: %1").arg(homepageText()) + "<p>" +
+                            tr("Homepage: %1").arg(homepageText()) + "<p>" +
 
-                        tr("Bug tracker %1", "About dialog, About tab").arg(bugTrackerText()) + "<p>" +
+                            tr("Bug tracker %1", "About dialog, About tab").arg(bugTrackerText()) + "<p>" +
 
-                        tr("License: %1").arg(licenseText()));
+                            tr("License: %1").arg(licenseText()));
 
-    authorsEdit->setHtml(css + authorsInfo().asString());
-    thanksEdit->setHtml(css + tr("Special thanks to:") + thanksInfo().asString());
-    translationsEdit->setHtml(css + translationsText());
-    programsEdit->setHtml(css + tr("Flacon uses external programs. Many thanks to their authors!") + programsInfo().asString());
+    ui->authorsEdit->setHtml(css + authorsInfo().asString());
+    ui->thanksEdit->setHtml(css + tr("Special thanks to:") + thanksInfo().asString());
+    ui->translationsEdit->setHtml(css + translationsText());
+
+    ui->tabWidget->setCurrentIndex(0);
+}
+
+/************************************************
+ *
+ ************************************************/
+AboutDialog::~AboutDialog()
+{
+    delete ui;
 }
 
 /************************************************
@@ -81,7 +91,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
  ************************************************/
 void AboutDialog::paintEvent(QPaintEvent *)
 {
-    QRect    rect(0, 0, this->width(), titleLabel->pos().y() + titleLabel->height());
+    QRect    rect(0, 0, this->width(), ui->titleLabel->pos().y() + ui->titleLabel->height());
     QPainter painter(this);
     painter.fillRect(rect, QColor::fromRgb(0x4081e4));
 }
@@ -203,46 +213,6 @@ QString AboutDialog::translationsText() const
 {
     return tr("Flacon is translated into many languages thanks to the work of the Flacon translation teams on <a href='%1'>Transifex</a>.")
             .arg("https://www.transifex.com/sokoloff/flacon/");
-}
-
-/************************************************
-
- ************************************************/
-AboutInfo AboutDialog::programsInfo() const
-{
-    AboutInfo result;
-
-    result.add("alacenc",
-               "https://github.com/flacon/alacenc");
-
-    result.add("flac",
-               "http://flac.sourceforge.net");
-
-    result.add("FAAC",
-               "http://www.audiocoding.com");
-
-    result.add("LAME",
-               "http://lame.sourceforge.net");
-
-    result.add("mac",
-               "http://www.monkeysaudio.com");
-
-    result.add("oggenc",
-               "http://www.xiph.org");
-
-    result.add("opusenc",
-               "http://www.xiph.org");
-
-    result.add("sox",
-               "https://sox.sourceforge.net");
-
-    result.add("ttaenc",
-               "http://tta.sourceforge.net");
-
-    result.add("WavPack",
-               "http://www.wavpack.com");
-
-    return result;
 }
 
 /************************************************

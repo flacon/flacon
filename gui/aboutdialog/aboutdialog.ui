@@ -135,23 +135,6 @@
        </item>
       </layout>
      </widget>
-     <widget class="QWidget" name="programsTab">
-      <attribute name="title">
-       <string>External programs</string>
-      </attribute>
-      <layout class="QVBoxLayout" name="verticalLayout_5">
-       <item>
-        <widget class="QTextBrowser" name="programsEdit">
-         <property name="frameShape">
-          <enum>QFrame::NoFrame</enum>
-         </property>
-         <property name="openExternalLinks">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </widget>
     </widget>
    </item>
    <item>
