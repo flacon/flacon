@@ -38,26 +38,66 @@ jobs:
         sudo apt-get -y update
         sudo apt-get -y install locales
         sudo sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
-        sudo apt-get -y install software-properties-common
-        sudo add-apt-repository -y ppa:flacon
-        sudo apt-get -y update
         sudo apt-get -y install build-essential pkg-config cmake libgl1-mesa-dev qt6-base-dev qt6-tools-dev-tools qt6-tools-dev qt6-l10n-tools libuchardet-dev libtag-dev
         sudo apt-get -y install libavcodec-dev libavformat-dev libavfilter-dev libavutil-dev
-        sudo apt-get -y install flac mac alacenc vorbis-tools wavpack lame vorbisgain mp3gain ttaenc faac opus-tools sox
+        sudo apt-get -y install flac vorbis-tools wavpack lame vorbisgain mp3gain faac opus-tools sox
         sudo apt-get -y install libyaml-cpp-dev
 
+
+    ###################################
+    #
     - name: Create Build Environment
       run: cmake -E make_directory ${{github.workspace}}/build
 
-    - name: Run CMake
-      shell: bash
-      working-directory: ${{github.workspace}}/build
-      run: cmake -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DBUILD_TESTS=Yes -DUSE_QT5=OFF -DUSE_QT6=ON $GITHUB_WORKSPACE
 
-    - name: Build
+    ###################################
+    #
+    - name: Build mac
+      shell: bash
+      working-directory: ${{github.workspace}}/build
+      run: |
+        sudo apt-get -y install yasm
+        git clone --depth 1 https://github.com/SokoloffA/monkeyaudio.git mac || true
+        cd mac
+        ./configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info LDFLAGS="-Wl,-z,defs" --enable-assembly=yes
+        make -j$(nproc)
+        make install
+
+
+    ###################################
+    #
+    - name: Build alacenc
+      shell: bash
+      working-directory: ${{github.workspace}}/build
+      run: |
+        git clone --depth 1 https://github.com/flacon/alacenc.git --branch v0.4.1 alacenc || true
+        cd alacenc
+        cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr .
+        make -j$(nproc)
+        make install
+
+
+    ###################################
+    #
+    - name: Build ttaenc
+      shell: bash
+      working-directory: ${{github.workspace}}/build
+      run: |
+        git clone --depth 1 https://github.com/SokoloffA/ttaenc.git ttaenc || true
+        cd ttaenc
+        make -j$(nproc)
+        install -d "/usr/bin"
+        install ttaenc "/usr/bin"
+
+
+    ###################################
+    #
+    - name: Build Flacon
       working-directory: ${{github.workspace}}/build
       shell: bash
-      run: make -j 8
+      run: |
+        cmake -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DBUILD_TESTS=Yes -DUSE_QT5=OFF -DUSE_QT6=ON $GITHUB_WORKSPACE
+        make -j 8
 
     - name: Run Tests
       working-directory: ${{github.workspace}}/build
