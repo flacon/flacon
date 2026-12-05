@@ -647,10 +647,13 @@ QImage Disc::coverImage() const
  **************************************/
 QDir Disc::dir() const
 {
-    QString        filePath = mCue ? cueFilePath() : mAudioFile.filePath();
-    constexpr auto prefix   = QLatin1StringView("embedded:");
+    QString filePath = mCue ? cueFilePath() : mAudioFile.filePath();
+
+    const QLatin1String prefix("embedded:");
+    const size_t        prefixLen = prefix.size();
+
     if (filePath.startsWith(prefix)) {
-        filePath = filePath.mid(prefix.size());
+        filePath = filePath.mid(prefixLen);
     }
 
     return QFileInfo(filePath).dir();
