@@ -162,7 +162,7 @@ TrackViewDelegate::~TrackViewDelegate()
  ************************************************/
 QColor TrackViewDelegate::selectionColor() const
 {
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
     QColor hi = mTrackView->palette().color(QPalette::Active, QPalette::Highlight);
     int    h, s, l;
     hi.getHsv(&h, &s, &l);

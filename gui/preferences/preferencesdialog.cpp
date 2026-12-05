@@ -36,7 +36,7 @@
 #include "settings.h"
 #include "appconfig.h"
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 static constexpr bool DIALOG_HAS_BUTTONS = false;
 #else
 static constexpr bool DIALOG_HAS_BUTTONS = true;
