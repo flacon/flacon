@@ -72,7 +72,7 @@ void Application::updateIcons() const
     Icon::setDarkMode(isDarkVisualMode());
 }
 
-#ifndef Q_OS_MAC
+#ifndef Q_OS_MACOS
 bool Application::isDarkVisualMode() const
 {
     return qApp->palette().window().color().lightness() < qApp->palette().windowText().color().lightness();

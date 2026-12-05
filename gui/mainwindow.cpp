@@ -95,7 +95,7 @@ MainWindow::MainWindow(QWidget *parent) :
     qApp->setAttribute(Qt::AA_UseHighDpiPixmaps, true);
 #endif
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
     this->setUnifiedTitleAndToolBarOnMac(true);
     setWindowIcon(QIcon());
 
@@ -205,7 +205,7 @@ MainWindow::MainWindow(QWidget *parent) :
 /************************************************
  *
  ************************************************/
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 void MainWindow::polishView()
 {
     QList<QLabel *> labels;
@@ -1007,7 +1007,7 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 bool MainWindow::event(QEvent *event)
 {
     switch (event->type()) {
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
         case QEvent::WindowActivate:
             toolBar->setEnabled(true);
             break;

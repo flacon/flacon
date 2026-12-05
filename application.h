@@ -37,7 +37,7 @@ public:
 
     static Application *instance();
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
     bool isDarkVisualMode() const;
 #else
     bool isDarkVisualMode() const;
@@ -53,7 +53,7 @@ signals:
 private:
     void updateIcons() const;
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
     void init();
     void free();
 #else
